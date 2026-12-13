@@ -1,0 +1,9 @@
+{
+  "name": "SYSTEM — Awakening",
+  "short_name": "SYSTEM",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060b13",
+  "theme_color": "#07111f",
+  "description": "Seu sistema pessoal de evolução nos treinos."
+}

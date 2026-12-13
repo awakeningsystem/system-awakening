@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="SYSTEM Awakening — acompanhe seus treinos, missões e evolução.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SYSTEM — Awakening</title>
+<style>
+:root{--bg:#060b13;--panel:#0d1827;--panel2:#101f31;--line:#1c3854;--blue:#55baff;--cyan:#8be3ff;--muted:#8ba2b8;--white:#edf7ff;--green:#65e6b2;--gold:#ffd477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#163a5c 0%,#091321 38%,var(--bg) 72%);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 18px}
+.brand{font-weight:900;letter-spacing:.16em;font-size:15px}.brand span{color:var(--blue)}.eyebrow{color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:4px}
+.system-pill{border:1px solid #24537a;border-radius:99px;padding:7px 10px;color:var(--cyan);font-size:10px;letter-spacing:.1em;background:#0b2034}
+.page{display:none}.page.active{display:block;animation:appear .2s ease}@keyframes appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+h1{font-size:25px;line-height:1.15;margin:5px 0 4px;letter-spacing:.02em}h2{font-size:15px;letter-spacing:.12em;margin:0 0 14px;color:var(--cyan)}p{color:var(--muted);font-size:13px;line-height:1.5}
+.card{background:linear-gradient(145deg,rgba(17,34,53,.96),rgba(9,19,32,.98));border:1px solid var(--line);border-radius:16px;padding:16px;margin:13px 0;box-shadow:0 12px 30px #0003}
+.hero{position:relative;overflow:hidden;border-color:#28618c;background:linear-gradient(135deg,#102d49,#0b1727 70%);padding:18px}
+.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #3b9ee744;border-radius:50%;right:-65px;top:-65px;box-shadow:0 0 0 18px #3b9ee711,0 0 0 38px #3b9ee70a}
+.hero-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.rank{font-size:11px;color:var(--cyan);letter-spacing:.16em}.level{font-size:44px;font-weight:900;letter-spacing:-.05em;margin:8px 0 0}.level small{font-size:13px;color:var(--blue);letter-spacing:.12em}
+.xp-row{display:flex;justify-content:space-between;font-size:11px;color:#b8d2e8;margin:14px 0 7px}.bar{height:8px;background:#20354a;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2788d5,#8be3ff);border-radius:20px;transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#0b1725;border:1px solid #1c3854;border-radius:12px;padding:13px}.stat label{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:23px;margin-top:5px}.stat small{color:var(--blue);font-size:10px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 8px}.section-head h2{margin:0}.link{color:var(--blue);background:none;border:0;font-size:12px}
+.quest{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #1b3045}.quest:last-child{border:0}.quest-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#102b43;color:var(--cyan);font-size:18px}.quest-info{flex:1}.quest-info b{font-size:13px}.quest-info small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.xp{color:var(--cyan);font-size:12px;font-weight:800}
+.primary{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(100deg,#1979c3,#54baff);color:#04111d;font-weight:900;letter-spacing:.08em;box-shadow:0 7px 22px #238bd344}
+.secondary{border:1px solid #2b5275;border-radius:10px;padding:10px 13px;color:var(--cyan);background:#102238;font-weight:700}
+.field{margin:12px 0}.field label{display:block;color:#a9bfd2;font-size:12px;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #29445e;border-radius:10px;background:#071321;color:var(--white);padding:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.notice{font-size:11px;color:var(--muted);border-left:2px solid var(--blue);padding:8px 10px;background:#0c1b2b;border-radius:0 8px 8px 0;line-height:1.5}
+.record{padding:12px 0;border-bottom:1px solid #1b3045}.record:last-child{border:0}.record b{font-size:13px}.record small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.badge{display:inline-block;border:1px solid #32628a;color:var(--cyan);border-radius:99px;padding:4px 8px;font-size:10px;letter-spacing:.08em}
+.empty{text-align:center;padding:24px 10px;color:var(--muted);font-size:13px}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#07111fee;backdrop-filter:blur(16px);border-top:1px solid #1b3854;display:grid;grid-template-columns:repeat(5,1fr);z-index:5}
+.nav{border:0;background:none;color:#718aa1;font-size:9px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:5px}.nav span{font-size:19px}.nav.active{color:var(--cyan)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#15314a;border:1px solid #4aa7e8;color:white;border-radius:12px;padding:12px 16px;font-size:12px;z-index:10;box-shadow:0 10px 30px #0008;display:none;max-width:90%;text-align:center}
+footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
+@media(min-width:520px){.app{padding-top:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">SYSTEM <span>— AWAKENING</span></div><div class="eyebrow">PERSONAL HUNTER INTERFACE</div></div><div class="system-pill">● ONLINE LOCAL</div></header>
+
+<main>
+<section id="dashboard" class="page active">
+<div class="hero card">
+ <div class="hero-top"><span class="rank" id="rank">RANK E · AWAKENED</span><span class="badge">CAÇADOR</span></div>
+ <div class="level">NÍVEL <span id="level">01</span></div>
+ <div class="xp-row"><span>EXPERIÊNCIA</span><b id="xpText">0 / 100 XP</b></div><div class="bar"><i id="xpBar" style="width:0%"></i></div>
+</div>
+<div class="section-head"><h2>ATRIBUTOS</h2><span class="badge">STATUS</span></div>
+<div class="grid">
+ <div class="stat"><label>FORÇA</label><strong id="strength">10</strong><small>▲ PODER FÍSICO</small></div>
+ <div class="stat"><label>RESISTÊNCIA</label><strong id="endurance">10</strong><small>▲ CONDICIONAMENTO</small></div>
+ <div class="stat"><label>AGILIDADE</label><strong id="agility">10</strong><small>▲ MOVIMENTO</small></div>
+ <div class="stat"><label>DISCIPLINA</label><strong id="discipline">10</strong><small>▲ CONSISTÊNCIA</small></div>
+</div>
+<div class="section-head"><h2>MISSÕES DE HOJE</h2><button class="link" onclick="showPage('missions')">VER TODAS →</button></div>
+<div class="card" id="dailyPreview"></div>
+<div class="section-head"><h2>REGISTRO RÁPIDO</h2></div>
+<button class="primary" onclick="showPage('training')">＋ REGISTRAR TREINAMENTO</button>
+<div class="notice" style="margin-top:13px">O sistema valoriza consistência e recuperação. Dias de descanso também fazem parte da evolução.</div>
+</section>
+
+<section id="missions" class="page">
+<h1>Quadro de missões</h1><p>Pequenos objetivos. Progresso sustentável.</p>
+<div class="card">
+<h2>MISSÕES DIÁRIAS</h2>
+<div id="missionList"></div>
+</div>
+<div class="card"><h2>MISSÃO SEMANAL</h2><div class="quest"><div class="quest-icon">✦</div><div class="quest-info"><b>Constância do caçador</b><small>Registre 3 sessões de atividade nesta semana.</small></div><span class="xp">+50 XP</span></div><div id="weeklyProgress" class="notice"></div></div>
+</section>
+
+<section id="training" class="page">
+<h1>Registro de treino</h1><p>Registre o que você realizou. O XP será calculado automaticamente.</p>
+<div class="card">
+<h2>NOVA SESSÃO</h2>
+<div class="field"><label>TIPO DE ATIVIDADE</label><select id="type"><option value="gym">Musculação</option><option value="calisthenics">Calistenia</option><option value="run">Corrida</option><option value="mobility">Mobilidade</option><option value="sport">Outro esporte</option></select></div>
+<div class="row"><div class="field"><label>DURAÇÃO (MIN)</label><input id="duration" type="number" min="1" max="300" placeholder="Ex.: 45"></div><div class="field"><label>DATA</label><input id="date" type="date"></div></div>
+<div class="field"><label>DETALHES / EXERCÍCIOS</label><textarea id="details" rows="3" placeholder="Ex.: supino, remada, flexões..."></textarea></div>
+<button class="primary" onclick="saveWorkout()">CONCLUIR SESSÃO</button>
+<p class="notice" style="margin-top:12px">Registre sessões realizadas. Não é necessário treinar todos os dias para evoluir.</p>
+</div>
+<div class="section-head"><h2>SESSÕES RECENTES</h2></div><div class="card" id="recentWorkouts"></div>
+</section>
+
+<section id="evolution" class="page">
+<h1>Relatório de evolução</h1><p>Seu histórico é seu principal parâmetro de comparação.</p>
+<div class="grid">
+ <div class="stat"><label>TREINOS REGISTRADOS</label><strong id="totalWorkouts">0</strong></div>
+ <div class="stat"><label>TEMPO ATIVO</label><strong id="totalMinutes">0</strong><small>MINUTOS</small></div>
+ <div class="stat"><label>XP ACUMULADO</label><strong id="totalXp">0</strong></div>
+ <div class="stat"><label>SEQUÊNCIA ATUAL</label><strong id="streak">0</strong><small>DIAS COM ATIVIDADE</small></div>
+</div>
+<div class="card"><h2>HISTÓRICO</h2><div id="history"></div></div>
+<div class="card"><h2>SEUS DADOS</h2><p>Seu progresso fica salvo localmente neste aparelho.</p><button class="secondary" onclick="exportData()">EXPORTAR BACKUP JSON</button> <button class="secondary" onclick="document.getElementById('importFile').click()">IMPORTAR BACKUP</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+</section>
+
+<section id="achievements" class="page">
+<h1>Conquistas</h1><p>Marcos desbloqueados ao longo da jornada.</p>
+<div class="card" id="achievementList"></div>
+<div class="card"><h2>PATENTES</h2><p>As patentes são calculadas pelo XP acumulado. Elas representam marcos de progresso, não uma avaliação médica ou atlética.</p><div id="rankList"></div></div>
+</section>
+</main>
+<footer>SYSTEM — AWAKENING · V1.0 · SEU PROGRESSO, NO SEU RITMO</footer>
+</div>
+<nav class="bottom">
+<button class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>STATUS</button>
+<button class="nav" data-page="missions" onclick="showPage('missions')"><span>◇</span>MISSÕES</button>
+<button class="nav" data-page="training" onclick="showPage('training')"><span>＋</span>TREINO</button>
+<button class="nav" data-page="evolution" onclick="showPage('evolution')"><span>⌁</span>EVOLUÇÃO</button>
+<button class="nav" data-page="achievements" onclick="showPage('achievements')"><span>✧</span>CONQUISTAS</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='systemAwakeningV1';
+const defaults={xp:0,workouts:[],claims:{},created:new Date().toISOString()};
+let data=load();
+const missions=[
+ {id:'move',icon:'⚡',name:'Ative o corpo',desc:'Registre uma sessão de atividade hoje.',xp:10,check:()=>hasToday()},
+ {id:'hydrate',icon:'💧',name:'Pausa para hidratação',desc:'Faça uma pausa e cuide da hidratação.',xp:5,manual:true},
+ {id:'recover',icon:'✦',name:'Recuperação consciente',desc:'Reserve um momento para descanso ou mobilidade.',xp:5,manual:true}
+];
+function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...defaults}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function today(){return new Date().toISOString().slice(0,10)}
+function hasToday(){return data.workouts.some(w=>w.date===today())}
+function xpFor(t){return ({gym:30,calisthenics:30,run:20,mobility:10,sport:20})[t]||10}
+function levelInfo(xp){let level=1,base=0,need=100;while(xp>=base+need){base+=need;level++;need=100+(level-2)*50}return {level,base,need,into:xp-base}}
+function rankFor(xp){return xp>=3000?'S':xp>=1800?'A':xp>=1000?'B':xp>=550?'C':xp>=250?'D':'E'}
+function labelType(t){return ({gym:'Musculação',calisthenics:'Calistenia',run:'Corrida',mobility:'Mobilidade',sport:'Outro esporte'})[t]||t}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);render()}
+function toast(msg){let el=document.getElementById('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',2400)}
+function render(){
+ const info=levelInfo(data.xp),rank=rankFor(data.xp);
+ document.getElementById('level').textContent=String(info.level).padStart(2,'0');
+ document.getElementById('rank').textContent='RANK '+rank+' · AWAKENED';
+ document.getElementById('xpText').textContent=info.into+' / '+info.need+' XP';
+ document.getElementById('xpBar').style.width=(info.into/info.need*100)+'%';
+ let attrs={strength:10,endurance:10,agility:10,discipline:10};
+ data.workouts.forEach(w=>{if(w.type==='gym'||w.type==='calisthenics')attrs.strength++;if(w.type==='run'||w.type==='sport')attrs.endurance++;if(w.type==='run'||w.type==='mobility')attrs.agility++;attrs.discipline++});
+ Object.keys(attrs).forEach(k=>document.getElementById(k).textContent=attrs[k]);
+ const todayM=missions.map(m=>{let done=m.id==='move'?hasToday():!!data.claims[today()+'_'+m.id];return `<div class="quest"><div class="quest-icon">${m.icon}</div><div class="quest-info"><b>${m.name}</b><small>${m.desc}</small></div>${done?'<span class="badge">FEITA</span>':`<button class="secondary" onclick="claimMission('${m.id}')">+${m.xp} XP</button>`}</div>`}).join('');
+ document.getElementById('dailyPreview').innerHTML=todayM;
+ document.getElementById('missionList').innerHTML=todayM;
+ let week=data.workouts.filter(w=>{let d=(new Date(today())-new Date(w.date+'T00:00:00'))/86400000;return d>=0&&d<7}).length;
+ document.getElementById('weeklyProgress').textContent=`${week} de 3 sessões registradas nesta semana. ${week>=3?'Missão semanal concluída!':'Continue no seu ritmo.'}`;
+ document.getElementById('recentWorkouts').innerHTML=data.workouts.length?data.workouts.slice(-5).reverse().map(workoutHTML).join(''):'<div class="empty">Nenhuma sessão registrada ainda.</div>';
+ document.getElementById('history').innerHTML=data.workouts.length?data.workouts.slice().reverse().map(workoutHTML).join(''):'<div class="empty">Seu histórico aparecerá aqui.</div>';
+ document.getElementById('totalWorkouts').textContent=data.workouts.length;
+ document.getElementById('totalMinutes').textContent=data.workouts.reduce((a,w)=>a+(+w.duration||0),0);
+ document.getElementById('totalXp').textContent=data.xp;
+ document.getElementById('streak').textContent=streakCount();
+ let ach=[['first','Primeiro despertar','Registre sua primeira sessão.',data.workouts.length>=1],['five','Persistência','Registre 5 sessões.',data.workouts.length>=5],['ten','Caçador dedicado','Registre 10 sessões.',data.workouts.length>=10],['xp','Primeira evolução','Alcance 100 XP.',data.xp>=100],['rank','Além do início','Alcance a patente D.',rank!=='E']];
+ document.getElementById('achievementList').innerHTML=ach.map(a=>`<div class="quest"><div class="quest-icon">${a[3]?'🏅':'◇'}</div><div class="quest-info"><b>${a[1]}</b><small>${a[2]}</small></div><span class="badge">${a[3]?'DESBLOQUEADA':'BLOQUEADA'}</span></div>`).join('');
+ document.getElementById('rankList').innerHTML=[['E','0 XP'],['D','250 XP'],['C','550 XP'],['B','1.000 XP'],['A','1.800 XP'],['S','3.000 XP']].map(r=>`<div class="quest"><div class="quest-icon">${r[0]}</div><div class="quest-info"><b>Patente ${r[0]}</b><small>${r[1]}</small></div>${rank===r[0]?'<span class="badge">ATUAL</span>':''}</div>`).join('');
+}
+function workoutHTML(w){return `<div class="record"><b>${labelType(w.type)} · ${w.duration} min <span class="xp">+${w.xp} XP</span></b><small>${w.date}${w.details?' · '+escapeHTML(w.details):''}</small></div>`}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function claimMission(id){let m=missions.find(x=>x.id===id);if(!m||m.id==='move')return;let key=today()+'_'+id;if(data.claims[key])return;data.claims[key]=true;data.xp+=m.xp;persist();toast('MISSÃO CONCLUÍDA · +'+m.xp+' XP')}
+function saveWorkout(){let type=document.getElementById('type').value,duration=Number(document.getElementById('duration').value),date=document.getElementById('date').value||today(),details=document.getElementById('details').value.trim();if(!duration||duration<1||duration>300){toast('Informe uma duração entre 1 e 300 minutos.');return}if(date>today()){toast('A data não pode estar no futuro.');return}let xp=xpFor(type);data.workouts.push({id:Date.now(),type,duration,date,details,xp});data.xp+=xp;document.getElementById('duration').value='';document.getElementById('details').value='';persist();toast('SESSÃO REGISTRADA · +'+xp+' XP')}
+function streakCount(){let dates=[...new Set(data.workouts.map(w=>w.date))].sort().reverse();if(!dates.length)return 0;let count=0,d=new Date(today()+'T00:00:00');if(dates[0]!==today()){d.setDate(d.getDate()-1);if(dates[0]!==d.toISOString().slice(0,10))return 0}for(let date of dates){if(date===d.toISOString().slice(0,10)){count++;d.setDate(d.getDate()-1)}else break}return count}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='system-awakening-backup.json';a.click();URL.revokeObjectURL(a.href);toast('BACKUP EXPORTADO')}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.workouts)||typeof d.xp!=='number')throw Error();data={...defaults,...d};persist();toast('BACKUP IMPORTADO')}catch(err){toast('Arquivo de backup inválido.')}};r.readAsText(file)}
+document.getElementById('date').value=today();
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
