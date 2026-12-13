@@ -29,7 +29,7 @@ h1{font-size:25px;line-height:1.15;margin:5px 0 4px;letter-spacing:.02em}h2{font
 .secondary{border:1px solid #2b5275;border-radius:10px;padding:10px 13px;color:var(--cyan);background:#102238;font-weight:700}
 .field{margin:12px 0}.field label{display:block;color:#a9bfd2;font-size:12px;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #29445e;border-radius:10px;background:#071321;color:var(--white);padding:12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-.notice{font-size:11px;color:var(--muted);border-left:2px solid var(--blue);padding:8px 10px;background:#0c1b2b;border-radius:0 8px 8px 0;line-height:1.5}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.mode-switch button{border:1px solid #29445e;border-radius:10px;padding:11px;background:#0a1725;color:var(--muted);font-weight:800}.mode-switch button.selected{background:#123654;border-color:var(--blue);color:var(--cyan);box-shadow:inset 0 0 0 1px #55baff55}.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #1b3045}.task:last-child{border:0}.task input{accent-color:#55baff;width:18px;height:18px;margin-top:2px}.task b{display:block;font-size:13px}.task small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:3px}.mission-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.day-chip{font-size:10px;color:var(--cyan);border:1px solid #2b5275;border-radius:99px;padding:5px 8px}.schedule-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #1b3045;font-size:12px}.schedule-row:last-child{border:0}.schedule-row small{display:block;color:var(--muted);margin-top:3px}.notice{font-size:11px;color:var(--muted);border-left:2px solid var(--blue);padding:8px 10px;background:#0c1b2b;border-radius:0 8px 8px 0;line-height:1.5}
 .record{padding:12px 0;border-bottom:1px solid #1b3045}.record:last-child{border:0}.record b{font-size:13px}.record small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
 .badge{display:inline-block;border:1px solid #32628a;color:var(--cyan);border-radius:99px;padding:4px 8px;font-size:10px;letter-spacing:.08em}
 .empty{text-align:center;padding:24px 10px;color:var(--muted);font-size:13px}
@@ -66,12 +66,15 @@ footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 </section>
 
 <section id="missions" class="page">
-<h1>Quadro de missões</h1><p>Pequenos objetivos. Progresso sustentável.</p>
+<h1>Quadro de missões</h1><p>O SYSTEM seleciona sua missão conforme o dia da semana. Escolha onde vai treinar.</p>
 <div class="card">
-<h2>MISSÕES DIÁRIAS</h2>
-<div id="missionList"></div>
+ <div class="mission-head"><h2>MISSÃO DE HOJE</h2><span class="day-chip" id="todayLabel">HOJE</span></div>
+ <div class="field"><label>LOCAL DO TREINO</label><div class="mode-switch"><button id="modeGym" onclick="setMode('gym')">ACADEMIA</button><button id="modeHome" onclick="setMode('home')">EM CASA</button></div></div>
+ <div id="todayMission"></div>
+ <div class="notice" style="margin-top:12px">Marque cada etapa conforme concluir. Ajuste ou interrompa o treino se sentir dor, tontura ou desconforto incomum. Descanso faz parte do plano.</div>
 </div>
-<div class="card"><h2>MISSÃO SEMANAL</h2><div class="quest"><div class="quest-icon">✦</div><div class="quest-info"><b>Constância do caçador</b><small>Registre 3 sessões de atividade nesta semana.</small></div><span class="xp">+50 XP</span></div><div id="weeklyProgress" class="notice"></div></div>
+<div class="card"><h2>PROGRAMA SEMANAL</h2><div id="weeklySchedule"></div><div id="weeklyProgress" class="notice" style="margin-top:10px"></div></div>
+<div class="card"><h2>REGRAS DO CAÇADOR</h2><p>Três sessões principais por semana. Nos dias intermediários, recuperação leve; no fim de semana, descanso. As recompensas de XP são apenas motivacionais.</p></div>
 </section>
 
 <section id="training" class="page">
@@ -105,7 +108,7 @@ footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 <div class="card"><h2>PATENTES</h2><p>As patentes são calculadas pelo XP acumulado. Elas representam marcos de progresso, não uma avaliação médica ou atlética.</p><div id="rankList"></div></div>
 </section>
 </main>
-<footer>SYSTEM — AWAKENING · V1.0 · SEU PROGRESSO, NO SEU RITMO</footer>
+<footer>SYSTEM — AWAKENING · V2.0 · SEU PROGRESSO, NO SEU RITMO</footer>
 </div>
 <nav class="bottom">
 <button class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>STATUS</button>
@@ -117,17 +120,36 @@ footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 <div class="toast" id="toast"></div>
 <script>
 const KEY='systemAwakeningV1';
-const defaults={xp:0,workouts:[],claims:{},created:new Date().toISOString()};
+const defaults={xp:0,workouts:[],claims:{},missionChecks:{},missionCompletions:{},weeklyBonus:{},trainingMode:'gym',created:new Date().toISOString()};
 let data=load();
 const missions=[
  {id:'move',icon:'⚡',name:'Ative o corpo',desc:'Registre uma sessão de atividade hoje.',xp:10,check:()=>hasToday()},
  {id:'hydrate',icon:'💧',name:'Pausa para hidratação',desc:'Faça uma pausa e cuide da hidratação.',xp:5,manual:true},
  {id:'recover',icon:'✦',name:'Recuperação consciente',desc:'Reserve um momento para descanso ou mobilidade.',xp:5,manual:true}
 ];
-function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...defaults}}}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');return {...defaults,...saved,missionChecks:saved.missionChecks||{},missionCompletions:saved.missionCompletions||{},weeklyBonus:saved.weeklyBonus||{},trainingMode:saved.trainingMode||'gym'}}catch(e){return {...defaults}}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateObj(value){const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d)}
+function weekStart(value=today()){const d=dateObj(value);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function weekday(){return dateObj(today()).getDay()}
+function dateLabel(){return dateObj(today()).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}
 function hasToday(){return data.workouts.some(w=>w.date===today())}
+const plans={
+  1:{kind:'training',code:'MISSÃO A',title:'Desenvolvimento geral',xp:100,type:'gym',tasks:[['Aquecimento','5–8 min de movimentos leves e confortáveis.'],['Agachamento','2 séries de 8–12 repetições. Em casa: peso corporal. Academia: carga leve e controlada.'],['Empurrar','2 séries de 8–12 repetições. Em casa: flexão na parede ou apoio elevado. Academia: máquina ou supino leve.'],['Puxar','2 séries de 8–12 repetições. Em casa: remada com elástico seguro. Academia: remada sentada.'],['Ponte de glúteos','2 séries de 10–12 repetições.'],['Prancha','2 séries de 15–25 segundos, mantendo a respiração.']]},
+  2:{kind:'recovery',code:'RECUPERAÇÃO',title:'Movimento leve',xp:30,tasks:[['Caminhada confortável','10–20 minutos, em ritmo tranquilo.'],['Mobilidade suave','5 minutos para quadril, tornozelos e ombros, sem forçar.'],['Recuperação','Faça uma pausa, hidrate-se e priorize o sono.']]},
+  3:{kind:'training',code:'MISSÃO B',title:'Estabilidade e resistência',xp:100,type:'gym',tasks:[['Aquecimento','5–8 min de movimentos leves.'],['Avanço curto','2 séries de 6–8 por lado. Em casa: sem peso e com apoio próximo. Academia: versão guiada ou sem carga.'],['Ombros','2 séries de 8–12 repetições. Em casa: flexão na parede. Academia: máquina leve.'],['Remada ou puxada','2 séries de 8–12 repetições, com movimento controlado.'],['Panturrilhas','2 séries de 10–12 repetições.'],['Dead bug','2 séries de 6–8 por lado, devagar.']]},
+  4:{kind:'recovery',code:'RECUPERAÇÃO',title:'Mobilidade e pausa',xp:30,tasks:[['Caminhada opcional','10–15 minutos em ritmo confortável.'],['Mobilidade','Movimentos suaves, sem buscar amplitude máxima.'],['Checagem de recuperação','Observe como está se sentindo e reduza o esforço se necessário.']]},
+  5:{kind:'training',code:'MISSÃO C',title:'Corpo inteiro e coordenação',xp:100,type:'calisthenics',tasks:[['Aquecimento','5–8 min de movimentos leves.'],['Agachamento','2 séries de 8–12 repetições.'],['Empurrar','2 séries de 8–12 repetições, usando parede ou apoio elevado se necessário.'],['Puxar','2 séries de 8–12 repetições com elástico ou máquina.'],['Elevação de quadril','2 séries de 10–12 repetições.'],['Bird dog','2 séries de 6–8 por lado, com controle.']]},
+  6:{kind:'rest',code:'DESCANSO',title:'Recuperação do caçador',xp:20,tasks:[['Descanso','Não há treino obrigatório hoje.'],['Bem-estar','Atividade leve opcional, apenas se tiver vontade.']]},
+  0:{kind:'rest',code:'DESCANSO',title:'Preparação para a próxima semana',xp:20,tasks:[['Descanso','Recupere-se sem obrigação de treinar.'],['Preparação','Escolha se fará a próxima missão na academia ou em casa.']]}};
+function todayPlan(){return plans[weekday()]}
+function currentChecks(){return data.missionChecks[today()]||[]}
+function taskDescription(desc){const marker=' Em casa: ';if(!desc.includes(marker))return desc;const parts=desc.split(marker);const homeAndGym=parts[1]||'';const split=homeAndGym.split(' Academia: ');return data.trainingMode==='home'?parts[0]+(parts[0].endsWith('.')?' ':' — ')+split[0]:parts[0]+(split[1]?' '+split[1]:'');}
+function setMode(mode){data.trainingMode=mode;persist();toast(mode==='gym'?'LOCAL DEFINIDO · ACADEMIA':'LOCAL DEFINIDO · CASA')}
+function toggleTask(index,checked){let arr=currentChecks().filter(x=>x!==index);if(checked)arr.push(index);data.missionChecks[today()]=arr;persist()}
+function completeTodayMission(){const plan=todayPlan(),key=today();if(data.missionCompletions[key])return; if(currentChecks().length<plan.tasks.length){toast('Conclua todas as etapas para finalizar a missão.');return;}data.missionCompletions[key]=true;data.xp+=plan.xp;if(plan.kind==='training'){if(!data.workouts.some(w=>w.date===key)){data.workouts.push({id:Date.now(),type:data.trainingMode==='gym'?'gym':'calisthenics',duration:35,date:key,details:plan.code+' — '+plan.title+' ('+(data.trainingMode==='gym'?'Academia':'Casa')+')',xp:0,mission:true});}}let wk=weekStart();let count=Object.keys(data.missionCompletions).filter(d=>weekStart(d)===wk&&plans[dateObj(d).getDay()].kind==='training').length;if(count>=3&&!data.weeklyBonus[wk]){data.weeklyBonus[wk]=true;data.xp+=100;persist();toast('MISSÃO SEMANAL CONCLUÍDA · +'+(plan.xp+100)+' XP');return;}persist();toast('MISSÃO CONCLUÍDA · +'+plan.xp+' XP')}
+
 function xpFor(t){return ({gym:30,calisthenics:30,run:20,mobility:10,sport:20})[t]||10}
 function levelInfo(xp){let level=1,base=0,need=100;while(xp>=base+need){base+=need;level++;need=100+(level-2)*50}return {level,base,need,into:xp-base}}
 function rankFor(xp){return xp>=3000?'S':xp>=1800?'A':xp>=1000?'B':xp>=550?'C':xp>=250?'D':'E'}
@@ -143,11 +165,18 @@ function render(){
  let attrs={strength:10,endurance:10,agility:10,discipline:10};
  data.workouts.forEach(w=>{if(w.type==='gym'||w.type==='calisthenics')attrs.strength++;if(w.type==='run'||w.type==='sport')attrs.endurance++;if(w.type==='run'||w.type==='mobility')attrs.agility++;attrs.discipline++});
  Object.keys(attrs).forEach(k=>document.getElementById(k).textContent=attrs[k]);
- const todayM=missions.map(m=>{let done=m.id==='move'?hasToday():!!data.claims[today()+'_'+m.id];return `<div class="quest"><div class="quest-icon">${m.icon}</div><div class="quest-info"><b>${m.name}</b><small>${m.desc}</small></div>${done?'<span class="badge">FEITA</span>':`<button class="secondary" onclick="claimMission('${m.id}')">+${m.xp} XP</button>`}</div>`}).join('');
- document.getElementById('dailyPreview').innerHTML=todayM;
- document.getElementById('missionList').innerHTML=todayM;
- let week=data.workouts.filter(w=>{let d=(new Date(today())-new Date(w.date+'T00:00:00'))/86400000;return d>=0&&d<7}).length;
- document.getElementById('weeklyProgress').textContent=`${week} de 3 sessões registradas nesta semana. ${week>=3?'Missão semanal concluída!':'Continue no seu ritmo.'}`;
+ const plan=todayPlan(),checks=currentChecks(),completed=!!data.missionCompletions[today()];
+ const taskHTML=plan.tasks.map((t,i)=>`<label class="task"><input type="checkbox" ${checks.includes(i)?'checked':''} ${completed?'disabled':''} onchange="toggleTask(${i},this.checked)"><span><b>${escapeHTML(t[0])}</b><small>${escapeHTML(taskDescription(t[1]))}</small></span></label>`).join('');
+ const modeButtons=`<div class="mode-switch"><button class="${data.trainingMode==='gym'?'selected':''}" onclick="setMode('gym')">ACADEMIA</button><button class="${data.trainingMode==='home'?'selected':''}" onclick="setMode('home')">EM CASA</button></div>`;
+ const missionHTML=`<div class="quest"><div class="quest-icon">${plan.kind==='training'?'⚔':plan.kind==='recovery'?'✦':'☾'}</div><div class="quest-info"><b>${plan.code} · ${plan.title}</b><small>${plan.kind==='training'?'Treino adaptável · '+(data.trainingMode==='gym'?'Academia':'Casa'):plan.kind==='recovery'?'Dia de recuperação ativa':'Dia de descanso'}</small></div><span class="xp">+${plan.xp} XP</span></div>${taskHTML}<button class="primary" style="margin-top:12px" onclick="completeTodayMission()" ${completed?'disabled':''}>${completed?'MISSÃO CONCLUÍDA ✓':'CONCLUIR MISSÃO'}</button>`;
+ document.getElementById('dailyPreview').innerHTML=`<b>${plan.code} · ${plan.title}</b><small style="display:block;color:var(--muted);margin:6px 0 10px">${completed?'Missão concluída hoje.':checks.length+' de '+plan.tasks.length+' etapas marcadas.'}</small><button class="secondary" onclick="showPage('missions')">ABRIR MISSÃO →</button>`;
+ document.getElementById('todayLabel').textContent=dateLabel().toUpperCase();
+ document.getElementById('modeGym').classList.toggle('selected',data.trainingMode==='gym');document.getElementById('modeHome').classList.toggle('selected',data.trainingMode==='home');
+ document.getElementById('todayMission').innerHTML=missionHTML;
+ const days=[['SEGUNDA',1],['TERÇA',2],['QUARTA',3],['QUINTA',4],['SEXTA',5],['SÁBADO',6],['DOMINGO',0]];
+ document.getElementById('weeklySchedule').innerHTML=days.map(([name,n])=>{let p=plans[n];return `<div class="schedule-row"><span><b>${name}</b><small>${p.code} · ${p.title}</small></span><span class="badge">${p.kind==='training'?'TREINO':p.kind==='recovery'?'LEVE':'DESCANSO'}</span></div>`}).join('');
+ let weekDates=Object.keys(data.missionCompletions).filter(d=>weekStart(d)===weekStart());let week=weekDates.filter(d=>plans[dateObj(d).getDay()].kind==='training').length;let bonus=!!data.weeklyBonus[weekStart()];
+ document.getElementById('weeklyProgress').textContent=`${week} de 3 missões principais concluídas nesta semana. ${bonus?'Bônus semanal de +100 XP recebido.':week>=3?'Meta alcançada!':'Complete as missões de segunda, quarta e sexta no seu ritmo.'}`;
  document.getElementById('recentWorkouts').innerHTML=data.workouts.length?data.workouts.slice(-5).reverse().map(workoutHTML).join(''):'<div class="empty">Nenhuma sessão registrada ainda.</div>';
  document.getElementById('history').innerHTML=data.workouts.length?data.workouts.slice().reverse().map(workoutHTML).join(''):'<div class="empty">Seu histórico aparecerá aqui.</div>';
  document.getElementById('totalWorkouts').textContent=data.workouts.length;
