@@ -38,6 +38,16 @@ h1{font-size:25px;line-height:1.15;margin:5px 0 4px;letter-spacing:.02em}h2{font
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#15314a;border:1px solid #4aa7e8;color:white;border-radius:12px;padding:12px 16px;font-size:12px;z-index:10;box-shadow:0 10px 30px #0008;display:none;max-width:90%;text-align:center}
 footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 @media(min-width:520px){.app{padding-top:20px}}
+
+.medal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.medal-card{min-width:0;text-align:center;padding:10px 6px;border:1px solid #244765;border-radius:13px;background:linear-gradient(160deg,#10243a,#091421);box-shadow:inset 0 0 18px #2a8bd018}
+.medal-card.locked{filter:saturate(.35);opacity:.58}
+.medal-art{width:100%;max-width:104px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto 7px;filter:drop-shadow(0 0 8px #38aaff55)}
+.medal-card b{display:block;font-size:11px;line-height:1.25;color:#eaf7ff}
+.medal-card small{display:block;color:#8ba2b8;font-size:10px;line-height:1.35;margin-top:4px}
+.medal-state{display:inline-block;margin-top:7px;padding:3px 6px;border-radius:20px;border:1px solid #285b7d;color:#8be3ff;font-size:8px;letter-spacing:.08em}
+@media(max-width:360px){.medal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.medal-art{max-width:112px}}
+
 </style>
 </head>
 <body>
@@ -202,13 +212,15 @@ function render(){
   ['🧘','Mobilidade I','Registre 5 sessões de mobilidade.',mobilityCount>=5],
   ['✨','Mobilidade II','Registre 15 sessões de mobilidade.',mobilityCount>=15]
  ];
- document.getElementById('achievementList').innerHTML=medals.map(a=>`<div class="quest"><div class="quest-icon">${a[3]?a[0]:'◇'}</div><div class="quest-info"><b>${a[1]}</b><small>${a[2]}</small></div><span class="badge">${a[3]?'DESBLOQUEADA':'BLOQUEADA'}</span></div>`).join('');
+ const medalArt=['discipline','discipline','discipline','discipline','strength','strength','strength','endurance','endurance','endurance','agility','agility'];
+ document.getElementById('achievementList').innerHTML='<div class="medal-grid">'+medals.map((a,i)=>`<div class="medal-card ${a[3]?'':'locked'}"><img class="medal-art" src="medals/${medalArt[i]}.png" alt="Medalha ${a[1]}"><b>${a[1]}</b><small>${a[2]}</small><span class="medal-state">${a[3]?'DESBLOQUEADA':'BLOQUEADA'}</span></div>`).join('')+'</div>';
  const si=streakInfo();
  document.getElementById('streakCurrent').textContent=si.current;
  document.getElementById('streakBest').textContent=si.best;
  document.getElementById('streakStatus').textContent=si.current>0?'Sequência ativa! Continue concluindo as missões programadas de segunda, quarta e sexta.':'A sequência atual está zerada. O próximo treino programado inicia uma nova tentativa. Dias de recuperação e descanso são protegidos.';
  const streakMilestones=[3,7,14,30,60,100];
- document.getElementById('streakMedals').innerHTML=streakMilestones.map((n,i)=>{const unlocked=si.best>=n;const names=['Bronze','Prata','Ouro','Épica','Lendária','Mítica'];return `<div class="quest"><div class="quest-icon">${unlocked?['🥉','🥈','🥇','🏅','💎','👑'][i]:'◇'}</div><div class="quest-info"><b>Medalha ${names[i]} · ${n} dias</b><small>${unlocked?'Conquistada — recorde preservado.':'Alcance '+n+' dias de treino programados consecutivos.'}</small></div><span class="badge">${unlocked?'CONQUISTADA':'BLOQUEADA'}</span></div>`}).join('');
+ const streakArt=['streak-bronze','streak-silver','streak-gold','streak-platinum','streak-diamond','streak-legendary'];
+ document.getElementById('streakMedals').innerHTML='<div class="medal-grid">'+streakMilestones.map((n,i)=>{const unlocked=si.best>=n;const names=['Bronze','Prata','Ouro','Platina','Diamante','Lendária'];return `<div class="medal-card ${unlocked?'':'locked'}"><img class="medal-art" src="medals/${streakArt[i]}.png" alt="Medalha ${names[i]}"><b>${n} dias · ${names[i]}</b><small>${unlocked?'Conquistada — recorde preservado.':'Alcance '+n+' dias programados consecutivos.'}</small><span class="medal-state">${unlocked?'CONQUISTADA':'BLOQUEADA'}</span></div>`}).join('')+'</div>';
  document.getElementById('rankList').innerHTML=[['E','0 XP'],['D','250 XP'],['C','550 XP'],['B','1.000 XP'],['A','1.800 XP'],['S','3.000 XP']].map(r=>`<div class="quest"><div class="quest-icon">${r[0]}</div><div class="quest-info"><b>Patente ${r[0]}</b><small>${r[1]}</small></div>${rank===r[0]?'<span class="badge">ATUAL</span>':''}</div>`).join('');
 }
 function workoutHTML(w){return `<div class="record"><b>${labelType(w.type)} · ${w.duration} min <span class="xp">+${w.xp} XP</span></b><small>${w.date}${w.details?' · '+escapeHTML(w.details):''}</small></div>`}
