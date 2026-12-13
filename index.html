@@ -71,6 +71,17 @@ footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 .preset{border:1px solid #294b68;border-radius:11px;background:#0b1b2b;color:#b9d5e8;padding:10px;text-align:left;font-size:11px}
 .preset.selected{border-color:#55baff;background:#123451;color:#eaf8ff;box-shadow:inset 0 0 0 1px #55baff55}
 
+
+.character-stage{min-height:570px;padding:14px 10px 72px;background:radial-gradient(ellipse at 50% 42%,#16466b 0%,#0b1e31 48%,#06111e 82%);border-color:#3c9bd0;box-shadow:inset 0 0 42px #32baff18}
+.character-stage:before{width:300px;height:300px;border-color:#54cfff66;box-shadow:0 0 0 24px #38aaff0c,0 0 0 56px #38aaff08,0 0 40px #38aaff22}
+.avatar-art{position:absolute;z-index:1;bottom:36px;left:50%;transform:translateX(-50%);height:535px;width:100%;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 18px #36baff66);transition:filter .25s,opacity .25s}
+.avatar{display:none}
+.avatar-nameplate{z-index:3;bottom:13px;padding:7px 24px;border-radius:12px;background:linear-gradient(90deg,transparent,#071522dd 20%,#071522ee 80%,transparent);text-shadow:0 0 10px #39bfff}
+.character-stage.female-preview .avatar-art{display:none}
+.character-stage.female-preview .avatar{display:flex;transform:scale(1.08);transform-origin:center 60%}
+.character-stage.female-preview .avatar-nameplate{bottom:13px}
+@media(max-width:420px){.character-stage{min-height:520px}.avatar-art{height:490px}}
+
 </style>
 </head>
 <body>
@@ -141,13 +152,14 @@ footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 <div class="card">
  <div class="mission-head"><h2>VISUALIZAÇÃO DO CAÇADOR</h2><span class="badge">RANK E</span></div>
  <div class="character-stage" id="characterStage">
+  <img class="avatar-art" id="avatarArtwork" src="hunter-luiz.png" alt="Ilustração anime do caçador Luiz">
   <div class="avatar" id="avatarPreview">
    <div class="avatar-halo"></div><div class="avatar-hair"></div><div class="avatar-face"></div>
    <div class="avatar-eyes"><i></i><i></i></div><div class="avatar-body"></div>
   </div>
   <div class="avatar-nameplate"><b id="previewName">LUIZ</b><small id="previewTitle">O DESPERTO</small></div>
  </div>
- <p class="notice" style="margin-top:12px">Prévia inicial estilizada. Nesta primeira etapa, você já pode salvar nome, aparência, cabelo, olhos e traje. Novos modelos e peças visuais serão adicionados nas próximas etapas.</p>
+ <p class="notice" style="margin-top:12px">Ilustração anime de corpo inteiro para o modelo Caçador. Personalize a identidade, as cores e os efeitos; novas aparências, trajes e modelos serão adicionados nas próximas etapas.</p>
 </div>
 <div class="card">
  <h2>IDENTIDADE</h2>
@@ -254,6 +266,8 @@ function updateCharacterPreview(){
  const c=characterFromForm(),stage=document.getElementById('characterStage'),avatar=document.getElementById('avatarPreview');
  document.getElementById('previewName').textContent=(c.name||'LUIZ').toUpperCase();
  document.getElementById('previewTitle').textContent=(c.title||'O DESPERTO').toUpperCase();
+ const stageEl=document.getElementById('characterStage');
+ stageEl.classList.toggle('female-preview',c.gender==='feminino');
  avatar.className='avatar'+(c.gender?' avatar-gender-'+c.gender:'');
  avatar.style.setProperty('--hair',c.hairColor);
  avatar.style.setProperty('--eyes',c.eyeColor);
@@ -267,6 +281,11 @@ function updateCharacterPreview(){
  const body=stage.querySelector('.avatar-body');
  body.style.background=c.outfit==='shadow'?'linear-gradient(135deg,#171a2b,#05070d)':c.outfit==='combat'?'linear-gradient(135deg,#40516a,#111c2b)':'linear-gradient(135deg,#1d3550,#080f1b)';
  body.style.boxShadow='0 0 18px '+c.aura+'33';
+ const art=document.getElementById('avatarArtwork');
+ if(art){
+   const tone=c.outfit==='shadow'?'brightness(.82) saturate(1.18)':c.outfit==='combat'?'brightness(1.08) saturate(.9)':'none';
+   art.style.filter='drop-shadow(0 0 18px '+c.aura+'77) '+tone;
+ }
 }
 function setCharacterPreset(p){
  characterPreset=p;
