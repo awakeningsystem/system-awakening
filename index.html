@@ -103,12 +103,13 @@ footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 </section>
 
 <section id="achievements" class="page">
-<h1>Conquistas</h1><p>Marcos desbloqueados ao longo da jornada.</p>
-<div class="card" id="achievementList"></div>
+<h1>Conquistas</h1><p>Dois caminhos de evolução: sequência programada e marcos permanentes.</p>
+<div class="card"><h2>CAMINHO DO CAÇADOR · SEQUÊNCIA</h2><div class="grid"><div class="stat"><label>SEQUÊNCIA ATUAL</label><strong id="streakCurrent">0</strong><small>DIAS DE TREINO PROGRAMADOS</small></div><div class="stat"><label>RECORDE PESSOAL</label><strong id="streakBest">0</strong><small>DIAS CONSECUTIVOS</small></div></div><p id="streakStatus" class="notice" style="margin-top:12px">Complete as missões de segunda, quarta e sexta para avançar.</p><div id="streakMedals"></div></div>
+<div class="card"><h2>MEDALHAS DE EVOLUÇÃO · PERMANENTES</h2><p>Estas conquistas nunca são perdidas, mesmo que uma sequência seja interrompida.</p><div id="achievementList"></div></div>
 <div class="card"><h2>PATENTES</h2><p>As patentes são calculadas pelo XP acumulado. Elas representam marcos de progresso, não uma avaliação médica ou atlética.</p><div id="rankList"></div></div>
 </section>
 </main>
-<footer>SYSTEM — AWAKENING · V2.0 · SEU PROGRESSO, NO SEU RITMO</footer>
+<footer>SYSTEM — AWAKENING · V2.1 · SEU PROGRESSO, NO SEU RITMO</footer>
 </div>
 <nav class="bottom">
 <button class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>STATUS</button>
@@ -120,14 +121,14 @@ footer{text-align:center;color:#607990;font-size:10px;padding:22px 0 4px}
 <div class="toast" id="toast"></div>
 <script>
 const KEY='systemAwakeningV1';
-const defaults={xp:0,workouts:[],claims:{},missionChecks:{},missionCompletions:{},weeklyBonus:{},trainingMode:'gym',created:new Date().toISOString()};
+const defaults={xp:0,workouts:[],claims:{},missionChecks:{},missionCompletions:{},weeklyBonus:{},trainingMode:'gym',streakRecord:0,created:new Date().toISOString()};
 let data=load();
 const missions=[
  {id:'move',icon:'⚡',name:'Ative o corpo',desc:'Registre uma sessão de atividade hoje.',xp:10,check:()=>hasToday()},
  {id:'hydrate',icon:'💧',name:'Pausa para hidratação',desc:'Faça uma pausa e cuide da hidratação.',xp:5,manual:true},
  {id:'recover',icon:'✦',name:'Recuperação consciente',desc:'Reserve um momento para descanso ou mobilidade.',xp:5,manual:true}
 ];
-function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');return {...defaults,...saved,missionChecks:saved.missionChecks||{},missionCompletions:saved.missionCompletions||{},weeklyBonus:saved.weeklyBonus||{},trainingMode:saved.trainingMode||'gym'}}catch(e){return {...defaults}}}
+function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');return {...defaults,...saved,missionChecks:saved.missionChecks||{},missionCompletions:saved.missionCompletions||{},weeklyBonus:saved.weeklyBonus||{},trainingMode:saved.trainingMode||'gym',streakRecord:Number(saved.streakRecord)||0}}catch(e){return {...defaults}}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateObj(value){const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d)}
@@ -182,16 +183,60 @@ function render(){
  document.getElementById('totalWorkouts').textContent=data.workouts.length;
  document.getElementById('totalMinutes').textContent=data.workouts.reduce((a,w)=>a+(+w.duration||0),0);
  document.getElementById('totalXp').textContent=data.xp;
- document.getElementById('streak').textContent=streakCount();
- let ach=[['first','Primeiro despertar','Registre sua primeira sessão.',data.workouts.length>=1],['five','Persistência','Registre 5 sessões.',data.workouts.length>=5],['ten','Caçador dedicado','Registre 10 sessões.',data.workouts.length>=10],['xp','Primeira evolução','Alcance 100 XP.',data.xp>=100],['rank','Além do início','Alcance a patente D.',rank!=='E']];
- document.getElementById('achievementList').innerHTML=ach.map(a=>`<div class="quest"><div class="quest-icon">${a[3]?'🏅':'◇'}</div><div class="quest-info"><b>${a[1]}</b><small>${a[2]}</small></div><span class="badge">${a[3]?'DESBLOQUEADA':'BLOQUEADA'}</span></div>`).join('');
+ document.getElementById('streak').textContent=streakInfo().current;
+ const strengthCount=data.workouts.filter(w=>w.type==='gym'||w.type==='calisthenics').length;
+ const enduranceCount=data.workouts.filter(w=>w.type==='run'||w.type==='sport').length;
+ const mobilityCount=data.workouts.filter(w=>w.type==='mobility').length;
+ const total=data.workouts.length;
+ const medals=[
+  ['🌱','Primeiro despertar','Registre sua primeira sessão.',total>=1],
+  ['🥉','Disciplina I','Registre 5 sessões no total.',total>=5],
+  ['🥈','Disciplina II','Registre 15 sessões no total.',total>=15],
+  ['🥇','Disciplina III','Registre 30 sessões no total.',total>=30],
+  ['💪','Força I','Registre 5 sessões de musculação ou calistenia.',strengthCount>=5],
+  ['🏋️','Força II','Registre 15 sessões de musculação ou calistenia.',strengthCount>=15],
+  ['🏆','Força III','Registre 30 sessões de musculação ou calistenia.',strengthCount>=30],
+  ['🏃','Resistência I','Registre 5 sessões de corrida ou esporte.',enduranceCount>=5],
+  ['⚡','Resistência II','Registre 15 sessões de corrida ou esporte.',enduranceCount>=15],
+  ['🔥','Resistência III','Registre 30 sessões de corrida ou esporte.',enduranceCount>=30],
+  ['🧘','Mobilidade I','Registre 5 sessões de mobilidade.',mobilityCount>=5],
+  ['✨','Mobilidade II','Registre 15 sessões de mobilidade.',mobilityCount>=15]
+ ];
+ document.getElementById('achievementList').innerHTML=medals.map(a=>`<div class="quest"><div class="quest-icon">${a[3]?a[0]:'◇'}</div><div class="quest-info"><b>${a[1]}</b><small>${a[2]}</small></div><span class="badge">${a[3]?'DESBLOQUEADA':'BLOQUEADA'}</span></div>`).join('');
+ const si=streakInfo();
+ document.getElementById('streakCurrent').textContent=si.current;
+ document.getElementById('streakBest').textContent=si.best;
+ document.getElementById('streakStatus').textContent=si.current>0?'Sequência ativa! Continue concluindo as missões programadas de segunda, quarta e sexta.':'A sequência atual está zerada. O próximo treino programado inicia uma nova tentativa. Dias de recuperação e descanso são protegidos.';
+ const streakMilestones=[3,7,14,30,60,100];
+ document.getElementById('streakMedals').innerHTML=streakMilestones.map((n,i)=>{const unlocked=si.best>=n;const names=['Bronze','Prata','Ouro','Épica','Lendária','Mítica'];return `<div class="quest"><div class="quest-icon">${unlocked?['🥉','🥈','🥇','🏅','💎','👑'][i]:'◇'}</div><div class="quest-info"><b>Medalha ${names[i]} · ${n} dias</b><small>${unlocked?'Conquistada — recorde preservado.':'Alcance '+n+' dias de treino programados consecutivos.'}</small></div><span class="badge">${unlocked?'CONQUISTADA':'BLOQUEADA'}</span></div>`}).join('');
  document.getElementById('rankList').innerHTML=[['E','0 XP'],['D','250 XP'],['C','550 XP'],['B','1.000 XP'],['A','1.800 XP'],['S','3.000 XP']].map(r=>`<div class="quest"><div class="quest-icon">${r[0]}</div><div class="quest-info"><b>Patente ${r[0]}</b><small>${r[1]}</small></div>${rank===r[0]?'<span class="badge">ATUAL</span>':''}</div>`).join('');
 }
 function workoutHTML(w){return `<div class="record"><b>${labelType(w.type)} · ${w.duration} min <span class="xp">+${w.xp} XP</span></b><small>${w.date}${w.details?' · '+escapeHTML(w.details):''}</small></div>`}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function claimMission(id){let m=missions.find(x=>x.id===id);if(!m||m.id==='move')return;let key=today()+'_'+id;if(data.claims[key])return;data.claims[key]=true;data.xp+=m.xp;persist();toast('MISSÃO CONCLUÍDA · +'+m.xp+' XP')}
 function saveWorkout(){let type=document.getElementById('type').value,duration=Number(document.getElementById('duration').value),date=document.getElementById('date').value||today(),details=document.getElementById('details').value.trim();if(!duration||duration<1||duration>300){toast('Informe uma duração entre 1 e 300 minutos.');return}if(date>today()){toast('A data não pode estar no futuro.');return}let xp=xpFor(type);data.workouts.push({id:Date.now(),type,duration,date,details,xp});data.xp+=xp;document.getElementById('duration').value='';document.getElementById('details').value='';persist();toast('SESSÃO REGISTRADA · +'+xp+' XP')}
-function streakCount(){let dates=[...new Set(data.workouts.map(w=>w.date))].sort().reverse();if(!dates.length)return 0;let count=0,d=new Date(today()+'T00:00:00');if(dates[0]!==today()){d.setDate(d.getDate()-1);if(dates[0]!==d.toISOString().slice(0,10))return 0}for(let date of dates){if(date===d.toISOString().slice(0,10)){count++;d.setDate(d.getDate()-1)}else break}return count}
+function isScheduledTrainingDay(value){const day=dateObj(value).getDay();return day===1||day===3||day===5}
+function streakInfo(){
+ const trained=new Set(data.workouts.filter(w=>w.date&&isScheduledTrainingDay(w.date)).map(w=>w.date));
+ const first=[...trained].sort()[0];
+ if(!first)return {current:0,best:Number(data.streakRecord)||0};
+ const end=new Date(today()+'T00:00:00');
+ // A sessão programada de hoje só passa a contar como falta depois que o dia termina.
+ if(isScheduledTrainingDay(today())&&!trained.has(today()))end.setDate(end.getDate()-1);
+ let cursor=dateObj(first),run=0,best=0,lastRun=0;
+ while(cursor<=end){
+  const key=cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0')+'-'+String(cursor.getDate()).padStart(2,'0');
+  if(isScheduledTrainingDay(key)){
+   if(trained.has(key)){run++;best=Math.max(best,run);lastRun=run;}
+   else{run=0;lastRun=0;}
+  }
+  cursor.setDate(cursor.getDate()+1);
+ }
+ const savedBest=Math.max(Number(data.streakRecord)||0,best);
+ if(savedBest!==(Number(data.streakRecord)||0)){data.streakRecord=savedBest;localStorage.setItem(KEY,JSON.stringify(data));}
+ return {current:lastRun,best:savedBest};
+}
+function streakCount(){return streakInfo().current}
 function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='system-awakening-backup.json';a.click();URL.revokeObjectURL(a.href);toast('BACKUP EXPORTADO')}
 function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.workouts)||typeof d.xp!=='number')throw Error();data={...defaults,...d};persist();toast('BACKUP IMPORTADO')}catch(err){toast('Arquivo de backup inválido.')}};r.readAsText(file)}
 document.getElementById('date').value=today();
